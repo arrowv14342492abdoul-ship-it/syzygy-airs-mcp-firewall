@@ -1,0 +1,57 @@
+{
+  "name": "@syzygy-pqc/airs-mcp-firewall",
+  "version": "1.0.0",
+  "description": "Zero-dependency AI Runtime Security (AIRS) & Model Context Protocol (MCP) Zero-Trust Firewall with prompt-injection interception, <IMPORTANT> tool-poisoning defense, tool-schema rug-pull pinning, 6-class DLP redaction, Express middleware, Docker & Helm deployment.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "syzygy-airs-benchmark": "./bin/benchmark.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "Dockerfile",
+    "helm/",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "action.yml"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "airs",
+    "ai-security",
+    "prompt-injection",
+    "tool-poisoning",
+    "dlp",
+    "owasp-agentic",
+    "zero-trust",
+    "firewall"
+  ],
+  "scripts": {
+    "start": "node src/index.mjs --serve",
+    "benchmark": "node bin/benchmark.mjs",
+    "test": "node bin/benchmark.mjs",
+    "selftest": "node bin/benchmark.mjs"
+  },
+  "dependencies": {},
+  "homepage": "https://syzygy-pqc.eu/?dealroom=commercial&pkg=airs-mcp-firewall",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrowv14342492abdoul-ship-it/syzygy-airs-mcp-firewall.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-airs-mcp-firewall/issues"
+  }
+}
