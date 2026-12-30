@@ -2,8 +2,8 @@ apiVersion: v2
 name: syzygy-airs-mcp-firewall
 description: SYZYGY AI Runtime Security (AIRS) & MCP Zero-Trust Firewall Helm Chart (Syzygy Holdings B.V. / Syzygy Defense, Inc.)
 type: application
-version: 1.0.0
-appVersion: "1.0.0"
+version: 1.1.0
+appVersion: "1.1.0"
 keywords:
   - syzygy
   - airs

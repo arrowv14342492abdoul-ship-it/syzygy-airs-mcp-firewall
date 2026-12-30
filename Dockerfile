@@ -2,7 +2,7 @@ FROM node:22-alpine AS runtime
 
 LABEL org.opencontainers.image.title="SYZYGY AIRS MCP Zero-Trust Firewall" \
       org.opencontainers.image.vendor="Syzygy Holdings B.V. / Syzygy Defense, Inc." \
-      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.version="1.1.0" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 RUN addgroup -S syzygy && adduser -S -G syzygy syzygy

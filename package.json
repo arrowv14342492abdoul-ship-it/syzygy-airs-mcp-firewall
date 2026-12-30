@@ -1,7 +1,7 @@
 {
   "name": "@syzygy-pqc/airs-mcp-firewall",
-  "version": "1.0.0",
-  "description": "Zero-dependency AI Runtime Security (AIRS) & Model Context Protocol (MCP) Zero-Trust Firewall with prompt-injection interception, <IMPORTANT> tool-poisoning defense, tool-schema rug-pull pinning, 6-class DLP redaction, Express middleware, Docker & Helm deployment.",
+  "version": "1.1.0",
+  "description": "Zero-dependency AI Runtime Security (AIRS) & Model Context Protocol (MCP) Zero-Trust Firewall with prompt-injection interception, <IMPORTANT> tool-poisoning defense, recursive RFC 8785 schema rug-pull pinning, checksum-verified 6-class DLP redaction, SARIF 2.1.0 / CycloneDX 1.6 export, Express middleware, Docker & Helm deployment.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Syzygy Holdings B.V. & Syzygy Defense, Inc.",
@@ -10,6 +10,7 @@
     ".": "./src/index.mjs"
   },
   "bin": {
+    "syzygy-airs-firewall": "./bin/airs-mcp-firewall.mjs",
     "syzygy-airs-benchmark": "./bin/benchmark.mjs"
   },
   "files": [
@@ -18,12 +19,13 @@
     "Dockerfile",
     "helm/",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "NOTICE",
     "action.yml"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "keywords": [
     "mcp",
@@ -33,14 +35,16 @@
     "tool-poisoning",
     "dlp",
     "owasp-agentic",
+    "sarif",
+    "cyclonedx",
     "zero-trust",
     "firewall"
   ],
   "scripts": {
     "start": "node src/index.mjs --serve",
     "benchmark": "node bin/benchmark.mjs",
-    "test": "node bin/benchmark.mjs",
-    "selftest": "node bin/benchmark.mjs"
+    "test": "node --test",
+    "selftest": "node bin/airs-mcp-firewall.mjs selftest"
   },
   "dependencies": {},
   "homepage": "https://syzygy-pqc.eu/?dealroom=commercial&pkg=airs-mcp-firewall",

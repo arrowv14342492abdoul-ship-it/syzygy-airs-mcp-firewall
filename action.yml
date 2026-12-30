@@ -1,11 +1,27 @@
 name: 'SYZYGY AIRS MCP Tool-Poisoning Firewall'
-description: 'Zero-dependency Model Context Protocol (MCP) tool-poisoning, rug-pull & 6-class DLP security gate.'
+description: 'Zero-dependency Model Context Protocol (MCP) tool-poisoning, recursive rug-pull & 6-class DLP security gate with SARIF 2.1.0 and CycloneDX 1.6 output.'
 author: 'Syzygy Holdings B.V.'
 branding:
   icon: 'lock'
   color: 'purple'
 
 inputs:
+  target:
+    description: 'MCP manifest file or directory to scan (leave empty to run built-in OWASP Agentic selftest)'
+    required: false
+    default: ''
+  format:
+    description: 'Output format: text | json | sarif | cbom'
+    required: false
+    default: 'sarif'
+  output:
+    description: 'Optional output file path for SARIF / CBOM / JSON report'
+    required: false
+    default: 'airs-mcp-report.json'
+  mode:
+    description: 'Policy mode: ENFORCE or AUDIT'
+    required: false
+    default: 'ENFORCE'
   license:
     description: 'Optional base64 or path to offline ML-DSA-87 .syzygy-lic.json Pro/Trial license'
     required: false
@@ -15,26 +31,50 @@ inputs:
     required: false
     default: 'false'
 
+outputs:
+  report-path:
+    description: 'Path to generated report file when target is provided'
+    value: ${{ steps.scan.outputs.report_path }}
+  exit-code:
+    description: 'Exit code from syzygy-airs-firewall (0=pass, 2=threats detected)'
+    value: ${{ steps.scan.outputs.exit_code }}
+
 runs:
   using: 'composite'
   steps:
-    - name: Run @syzygy-pqc/airs-mcp-firewall Verification
+    - name: Run @syzygy-pqc/airs-mcp-firewall v1.1.0
+      id: scan
       shell: bash
       env:
+        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_MODE: ${{ inputs.mode }}
         SYZYGY_LICENSE: ${{ inputs.license }}
         SYZYGY_QUIET: ${{ inputs.quiet == 'true' && '1' || '0' }}
       run: |
         set -euo pipefail
-        node "${{ github.action_path }}/bin/benchmark.mjs"
-        # SYZYGY_W87_STEP_SUMMARY
+        STATUS=0
+        if [ -n "$INPUT_TARGET" ]; then
+          node "${{ github.action_path }}/bin/airs-mcp-firewall.mjs" scan-mcp "$INPUT_TARGET" --format "$INPUT_FORMAT" --mode "$INPUT_MODE" --out "$INPUT_OUTPUT" || STATUS=$?
+          echo "report_path=$INPUT_OUTPUT" >> "$GITHUB_OUTPUT"
+        else
+          node "${{ github.action_path }}/bin/airs-mcp-firewall.mjs" selftest || STATUS=$?
+          echo "report_path=" >> "$GITHUB_OUTPUT"
+        fi
+        echo "exit_code=$STATUS" >> "$GITHUB_OUTPUT"
         if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          VERDICT="PASS"
+          [ "$STATUS" -ne 0 ] && VERDICT="FAIL (exit $STATUS)"
           {
-            echo "### SYZYGY Compliance Check — `@syzygy-pqc/airs-mcp-firewall@1.0.0`"
+            echo "### SYZYGY Compliance Check — \`@syzygy-pqc/airs-mcp-firewall@1.1.0\`"
             echo ""
-            echo "| Package | License | Runtime Deps | Status |"
-            echo "| :--- | :---: | :---: | :---: |"
-            echo "| `@syzygy-pqc/airs-mcp-firewall` | Apache-2.0 | 0 | PASS |"
+            echo "| Package | Mode | Target | Runtime Deps | Verdict |"
+            echo "| :--- | :---: | :--- | :---: | :---: |"
+            echo "| \`@syzygy-pqc/airs-mcp-firewall\` | $INPUT_MODE | ${INPUT_TARGET:-selftest} | 0 | **$VERDICT** |"
             echo ""
-            echo "> Continuous fleet SLAs, 14-day ML-DSA-87 Pro trials & `x402` APIs: https://syzygy-pqc.eu/?dealroom=commercial&pkg=airs-mcp-firewall&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-mcp-starter-mo"
+            echo "> Continuous fleet SLAs, 14-day ML-DSA-87 Pro trials & \`x402\` APIs: https://syzygy-pqc.eu/?dealroom=commercial&pkg=airs-mcp-firewall&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-agent-starter-mo"
           } >> "$GITHUB_STEP_SUMMARY"
         fi
+        exit "$STATUS"
